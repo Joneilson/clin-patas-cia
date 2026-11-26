@@ -1,0 +1,5 @@
+streamlit==1.50.0
+Authlib==1.6.5
+psycopg[binary]==3.2.10
+psycopg-pool==3.2.6
+pandas>=2.2,<3

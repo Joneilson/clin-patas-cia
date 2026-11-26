@@ -1,0 +1,9 @@
+[theme]
+primaryColor = "#1f7a6d"
+base = "light"
+
+[client]
+showSidebarNavigation = true
+
+[server]
+runOnSave = false
