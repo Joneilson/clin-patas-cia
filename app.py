@@ -1,4 +1,5 @@
 """Patas & Cia ERP — ponto de entrada: login, perfil e menu por perfil."""
+import psycopg
 import streamlit as st
 
 from core import auth
@@ -6,7 +7,12 @@ from core.config import NOME_EMPRESA
 
 st.set_page_config(page_title=f"{NOME_EMPRESA} ERP", page_icon="🐾", layout="wide")
 
-usuario = auth.exigir_login()
+try:
+    usuario = auth.exigir_login()
+except psycopg.OperationalError:
+    st.error("Não foi possível conectar ao banco de dados. Confira a URI em [db] url nos Secrets e se o "
+             "projeto do Supabase está ativo (o plano grátis pausa após 7 dias sem uso).", icon=":material/cloud_off:")
+    st.stop()
 
 PAGINAS = {
     "Operação": [

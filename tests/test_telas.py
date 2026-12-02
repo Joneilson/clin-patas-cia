@@ -3,21 +3,14 @@ Uso (banco local com dados): python -m pytest tests/ -q"""
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from core import db
+from conftest import usuario_teste
 from core.config import PAGINAS_POR_PERFIL
 
 PERFIS = ["admin", "atendente", "veterinario", "financeiro", "avaliador"]
 
 
 def _usuario(perfil):
-    email = f"teste.{perfil}@patas.local"
-    u = db.consultar_um("select * from usuario where email = %s", (email,))
-    if not u:
-        with db.transacao() as cur:
-            cur.execute("insert into usuario (email, nome, perfil) values (%s, %s, %s) returning *",
-                        (email, f"Teste {perfil}", perfil))
-            u = cur.fetchone()
-    return u
+    return usuario_teste(perfil)
 
 
 @pytest.mark.parametrize("perfil", PERFIS)

@@ -28,6 +28,7 @@ from core.db import ErroNegocio
 from services import atendimentos, cadastros, compras, estoque, financeiro, vendas
 
 TZ = ZoneInfo("America/Recife")
+TRAVA_GERADOR = 7_202_612  # chave do advisory lock do Postgres
 
 # ---------------------------------------------------------------------------
 # Dados fictícios
@@ -385,6 +386,16 @@ def ultima_data_simulada() -> date | None:
 def gerar(admin: dict, inicio: date, fim: date, progresso: Callable[[float, str], None] | None = None,
           agenda_futura: bool = True, semente: int = 2026) -> dict:
     """Simula de `inicio` a `fim` (inclusive). Uma transação por dia."""
+    with db.pool().connection() as trava:
+        if not trava.execute("select pg_try_advisory_lock(%s) as ok", (TRAVA_GERADOR,)).fetchone()["ok"]:
+            raise ErroNegocio("Já existe uma geração de histórico em andamento. Aguarde ela terminar.")
+        try:
+            return _gerar(admin, inicio, fim, progresso, agenda_futura, semente)
+        finally:
+            trava.execute("select pg_advisory_unlock(%s)", (TRAVA_GERADOR,))
+
+
+def _gerar(admin: dict, inicio: date, fim: date, progresso, agenda_futura: bool, semente: int) -> dict:
     if fim < inicio:
         raise ErroNegocio("A data final deve ser depois da inicial.")
     if fim >= datetime.now(TZ).date():

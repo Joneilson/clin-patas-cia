@@ -16,6 +16,9 @@ def agendar(usuario: dict, pet_id: int, servico_id: int, profissional_id: int, i
     if not (pet_id and servico_id and profissional_id and inicio):
         raise ErroNegocio("Preencha pet, serviço, profissional, data e hora.")
     with usar_transacao(usuario["id"], cur) as c:
+        c.execute("select %s::timestamptz < fn_agora() - interval '30 minutes' as passado", (inicio,))
+        if c.fetchone()["passado"]:
+            raise ErroNegocio("Não é possível agendar num horário que já passou.")
         c.execute("select op_agendar_atendimento(%s, %s, %s, %s::timestamptz, %s::text) as id",
                   (pet_id, servico_id, profissional_id, inicio, (observacoes or "").strip() or None))
         return c.fetchone()["id"]

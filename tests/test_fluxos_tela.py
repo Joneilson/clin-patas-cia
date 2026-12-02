@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from streamlit.testing.v1 import AppTest
 
+from conftest import usuario_teste
 from core import db, ui
 
 
@@ -42,7 +43,7 @@ def test_venda_balcao():
 
 
 def test_desconto_acima_do_limite_bloqueado_para_atendente():
-    atendente = db.consultar_um("select * from usuario where email = 'teste.atendente@patas.local'")
+    atendente = usuario_teste("atendente")
     at = _tela("vendas", atendente)
     pid = db.consultar_um("select id from produto where sku = 'PET-OSSO'")["id"]
     next(p for p in at.selectbox if p.label == "Produto").set_value(pid).run()
@@ -77,3 +78,46 @@ def test_compra_e_despesa():
     aba.button[0].click().run()
     assert not at.exception
     assert db.consultar_um("select 1 from titulo where descricao = 'Despesa teste tela'")
+
+
+def test_atendente_cancela_orcamento_mas_nao_venda_concluida():
+    from core.db import ErroNegocio
+    from services import vendas
+    atendente = usuario_teste("atendente")
+    pid = db.consultar_um("select id from produto where sku = 'PET-BIF'")["id"]
+    orc = vendas.criar_orcamento(atendente, None, [{"produto_id": pid, "quantidade": 1}])
+    vendas.cancelar(atendente, orc, "Cliente desistiu")
+    vid = vendas.vender(atendente, None, [{"produto_id": pid, "quantidade": 1}], "pix")
+    try:
+        vendas.cancelar(atendente, vid, "teste")
+    except ErroNegocio as e:
+        assert "perfil" in str(e)
+    else:
+        raise AssertionError("atendente não deveria cancelar venda concluída")
+
+
+def test_nao_agenda_no_passado():
+    from datetime import datetime, timedelta
+    from core.db import ErroNegocio
+    from services import atendimentos
+    pet = db.consultar_um("select id from pet order by id limit 1")["id"]
+    serv = db.consultar_um("select id from servico where nome = 'Banho'")["id"]
+    prof = db.consultar_um("select id from profissional where nome = 'Diego Santos'")["id"]
+    try:
+        atendimentos.agendar(_admin(), pet, serv, prof, datetime.now(ui.TZ) - timedelta(days=2))
+    except ErroNegocio as e:
+        assert "já passou" in str(e)
+    else:
+        raise AssertionError("não deveria agendar no passado")
+
+
+def test_gerador_recusa_periodo_ja_gerado():
+    from datetime import date
+    from core.db import ErroNegocio
+    from scripts import gerar_operacoes
+    try:
+        gerar_operacoes.gerar(_admin(), date(2026, 6, 1), date(2026, 6, 2))
+    except ErroNegocio as e:
+        assert "Já existem operações" in str(e)
+    else:
+        raise AssertionError("deveria recusar período já gerado")

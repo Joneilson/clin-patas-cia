@@ -46,6 +46,21 @@ def _carregar_ou_cadastrar(email: str, nome: str) -> dict | None:
     return u
 
 
+def _ambiente_local() -> bool:
+    """O modo [dev] só vale fora do Cloud: no navegador local ou nos testes (sem requisição)."""
+    try:
+        host = (st.context.headers.get("Host") or "").split(":")[0]
+    except Exception:
+        host = ""
+    return host in ("", "localhost", "127.0.0.1")
+
+
+def _recarregar(id_: int) -> dict | None:
+    """Perfil e situação atuais: desativar ou trocar o perfil vale na hora, sem novo login."""
+    u = db.consultar_um("select * from usuario where id = %s", (id_,))
+    return u if u and u["ativo"] else None
+
+
 def _tela_login() -> None:
     st.markdown(f"## 🐾 {NOME_EMPRESA} — ERP")
     st.write("Clínica veterinária e pet shop: atendimentos, vendas, compras, estoque e financeiro integrados.")
@@ -55,17 +70,30 @@ def _tela_login() -> None:
 
 def exigir_login() -> dict:
     """Garante um usuário autorizado na sessão e o devolve."""
-    email_dev = _segredo("dev", "usuario_email")
+    email_dev = _segredo("dev", "usuario_email") if _ambiente_local() else None
     if email_dev:  # somente para desenvolvimento local
         email, nome = email_dev, _segredo("dev", "usuario_nome", "Usuário de teste")
     else:
         if not st.user.is_logged_in:
             _tela_login()
             st.stop()
+        if st.user.get("email_verified") is False:
+            st.error("Esta conta Google não tem o e-mail verificado.")
+            st.button("Sair", on_click=st.logout)
+            st.stop()
         email, nome = st.user.email, st.user.get("name") or st.user.email
 
     u = st.session_state.get("usuario")
-    if u is None or u["email"] != email.lower():
+    if u is not None and u["email"] == email.lower():
+        u = _recarregar(u["id"])
+        if u is None:
+            st.session_state.pop("usuario", None)
+            st.error("Seu acesso foi desativado por um administrador.")
+            if not email_dev:
+                st.button("Sair", on_click=st.logout)
+            st.stop()
+        st.session_state["usuario"] = u
+    else:
         u = _carregar_ou_cadastrar(email, nome)
         if u is None:
             st.error(f"O e-mail **{email}** não tem acesso ao sistema. Peça a um administrador para cadastrá-lo.")

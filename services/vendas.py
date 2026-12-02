@@ -67,7 +67,12 @@ def vender(usuario: dict, tutor_id: int | None, itens: list[dict], forma: str, p
 
 
 def cancelar(usuario: dict, venda_id: int, motivo: str, cur: Cursor | None = None) -> None:
-    exigir(usuario, "cancelar_venda")
     motivo = exigir_texto(motivo, "motivo do cancelamento")
     with usar_transacao(usuario["id"], cur) as c:
+        c.execute("select status from venda where id = %s", (venda_id,))
+        linha = c.fetchone()
+        if linha is None:
+            raise ErroNegocio("Venda não encontrada.")
+        # orçamento: quem vende pode desistir; venda concluída: só quem pode estornar
+        exigir(usuario, "vender" if linha["status"] == "orcamento" else "cancelar_venda")
         c.execute("select op_cancelar_venda(%s, %s)", (venda_id, motivo))
