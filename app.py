@@ -2,10 +2,12 @@
 import psycopg
 import streamlit as st
 
-from core import auth
+from core import auth, ui
 from core.config import NOME_EMPRESA
 
-st.set_page_config(page_title=f"{NOME_EMPRESA} ERP", page_icon="🐾", layout="wide")
+st.set_page_config(page_title=f"{NOME_EMPRESA} ERP", page_icon="assets/icone.png", layout="wide")
+st.logo("assets/logo_horizontal.png", size="large", icon_image="assets/icone.png")
+ui.estilo_marca()
 
 try:
     usuario = auth.exigir_login()
@@ -45,7 +47,6 @@ for grupo, paginas in PAGINAS.items():
 navegacao = st.navigation(menu)
 
 with st.sidebar:
-    st.markdown(f"### 🐾 {NOME_EMPRESA}")
     st.caption(f"{usuario['nome']}  \n{usuario['email']}  \nPerfil: **{auth.nome_perfil(usuario['perfil'])}**")
     if st.button("Sair", icon=":material/logout:", width="stretch"):
         st.session_state.clear()

@@ -12,7 +12,7 @@ from __future__ import annotations
 import streamlit as st
 
 from core import db
-from core.config import NOME_EMPRESA, PAGINAS_POR_PERFIL, PERFIS, pode
+from core.config import PAGINAS_POR_PERFIL, PERFIS, pode
 
 
 def _segredo(secao: str, chave: str, padrao=None):
@@ -62,10 +62,16 @@ def _recarregar(id_: int) -> dict | None:
 
 
 def _tela_login() -> None:
-    st.markdown(f"## 🐾 {NOME_EMPRESA} — ERP")
-    st.write("Clínica veterinária e pet shop: atendimentos, vendas, compras, estoque e financeiro integrados.")
-    st.button("Entrar com Google", type="primary", icon=":material/login:", on_click=st.login, args=("google",))
-    st.caption("Acesso restrito a usuários cadastrados.")
+    _, meio, _ = st.columns([1, 1.2, 1])
+    with meio:
+        st.write("")
+        st.image("assets/logo.png", width="stretch")
+        st.markdown(
+            "<p style='text-align:center'>Atendimentos, vendas, compras, estoque e financeiro integrados.</p>",
+            unsafe_allow_html=True)
+        st.button("Entrar com Google", type="primary", icon=":material/login:", on_click=st.login,
+                  args=("google",), width="stretch")
+        st.caption("Acesso restrito a usuários cadastrados.")
 
 
 def exigir_login() -> dict:

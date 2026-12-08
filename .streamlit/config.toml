@@ -1,6 +1,24 @@
+# Identidade visual Patas & Cia
+# Azul Royal #2148B8 (primária) · Verde-Água Tech #00A59B (secundária)
+# Azul Marinho #0F1C32 (textos) · Branco #FFFFFF (fundo)
 [theme]
-primaryColor = "#1f7a6d"
 base = "light"
+primaryColor = "#2148B8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F6FC"
+textColor = "#0F1C32"
+linkColor = "#2148B8"
+borderColor = "#DCE4F2"
+showWidgetBorder = true
+baseRadius = "0.6rem"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+headingFont = "Montserrat:https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap"
+headingFontWeights = 700
+chartCategoricalColors = ["#2148B8", "#00A59B", "#0F1C32", "#6E8FE0", "#5FD3CB"]
+
+[theme.sidebar]
+backgroundColor = "#F2F6FC"
+secondaryBackgroundColor = "#FFFFFF"
 
 [client]
 showSidebarNavigation = true

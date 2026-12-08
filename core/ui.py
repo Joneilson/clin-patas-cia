@@ -129,3 +129,17 @@ def tabela(df, moeda=(), moeda4=(), **kwargs):
     else:
         dados = df
     return st.dataframe(dados, **kwargs)
+
+
+def estilo_marca() -> None:
+    """Detalhes da identidade visual que o tema do Streamlit não cobre:
+    gradiente azul → verde-água nos botões principais e na aba ativa."""
+    st.html("""<style>
+    [data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"] {
+        background: linear-gradient(90deg, #2148B8 0%, #00A59B 100%); border: none; }
+    [data-testid="stBaseButton-primary"]:hover, [data-testid="stBaseButton-primaryFormSubmit"]:hover {
+        background: linear-gradient(90deg, #1B3C9C 0%, #008C84 100%); border: none; }
+    .stTabs [aria-selected="true"] { color: #2148B8; }
+    .stTabs [data-baseweb="tab-highlight"] { background: linear-gradient(90deg, #2148B8, #00A59B); }
+    [data-testid="stMetricValue"] { font-family: "Montserrat", sans-serif; font-weight: 700; color: #0F1C32; }
+    </style>""")

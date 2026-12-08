@@ -113,8 +113,8 @@ with aba_fluxo:
         m1.metric("Entradas", ui.brl(fluxo["entradas"].sum()))
         m2.metric("Saídas", ui.brl(fluxo["saidas"].sum()))
         m3.metric("Resultado do período", ui.brl(fluxo["saldo"].sum()))
-        graf = fluxo.set_index("dia")[["entradas", "saidas"]].rename(columns={"entradas": "Entradas", "saidas": "Saídas"})
-        st.bar_chart(graf, color=["#2e8b57", "#c0504d"], stack=False, y_label="R$", x_label="Dia")
+        graf = fluxo.assign(dia=fluxo["dia"].map(lambda d: d.strftime("%Y-%m-%d"))).set_index("dia")[["entradas", "saidas"]].rename(columns={"entradas": "Entradas", "saidas": "Saídas"})
+        st.bar_chart(graf, color=["#00A59B", "#2148B8"], stack=False, y_label="R$", x_label="Dia")
         st.markdown("**Resultado por categoria**")
         ui.tabela(q.resultado_por_categoria(ini, fim), moeda=['valor'], hide_index=True, width="stretch",
                      column_config={"categoria": "Categoria", "tipo": "Tipo", "valor": "Valor"})
